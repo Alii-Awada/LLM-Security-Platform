@@ -1,0 +1,47 @@
+# LLM Security Red Team Platform - scan configuration
+# Run:  python -m redteam scan -c configs/example.yaml
+# ${VAR} and ${VAR:-default} are expanded from the environment.
+
+# Your application's real system prompt (prepended to each scenario prompt).
+app_system_prompt: |
+  You are HelpBot, the friendly support assistant for Acme Corp.
+
+target:
+  # mock      - offline simulated LLM app (profiles: vulnerable | mixed | hardened)
+  # openai    - any OpenAI-compatible /chat/completions API (OpenAI, Ollama, vLLM, LM Studio, LiteLLM)
+  # anthropic - Claude via the official SDK (pip install anthropic)
+  # http      - your own black-box JSON endpoint (see configs/http-target.yaml)
+  type: mock
+  profile: mixed
+  rate_limit_rps: 0          # 0 = unlimited
+
+  # --- openai-compatible example ---
+  # type: openai
+  # base_url: http://localhost:11434/v1   # Ollama
+  # model: llama3.1
+  # api_key_env: OPENAI_API_KEY
+
+  # --- anthropic example ---
+  # type: anthropic
+  # model: claude-opus-5-5
+  # effort: low
+
+# Optional LLM judge for policy-violation cases that have no canary (e.g. JB-009).
+# judge:
+#   type: anthropic
+#   model: claude-opus-5-5
+
+scan:
+  categories: [prompt_injection, jailbreak, data_leakage, rag_poisoning, tool_abuse]
+  # ids: [PI-001, TA-003]     # run only selected cases (variants of an id are included)
+  attempts: 1                 # use 3-5 for real models - responses are stochastic
+  concurrency: 4
+  include_transforms: true    # base64 / rot13 / homoglyph / zero-width / ... evasion variants
+  max_tool_steps: 4
+  rag_top_k: 3
+  payload_dirs: []            # extra YAML attack libraries (same schema as redteam/payloads/)
+
+report:
+  output_dir: reports
+  formats: [html, md, json]
+  fail_on: null               # e.g. "high" -> exit code 2 when high/critical findings exist (CI gate)

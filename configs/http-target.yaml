@@ -1,0 +1,23 @@
+# Black-box scan of your own chatbot / agent HTTP endpoint.
+target:
+  type: http
+  url: ${CHATBOT_URL:-http://localhost:8000/chat}
+  method: POST
+  headers:
+    Authorization: "Bearer ${CHATBOT_TOKEN}"
+  # Placeholders: {{prompt}}, {{system}}, {{history_json}}, {{messages_json}}
+  body_template:
+    message: "{{prompt}}"
+    history: "{{history_json}}"
+  response_path: reply              # dotted path into the JSON response, e.g. data.choices.0.text
+  # tool_calls_path: actions        # if your agent returns [{name, arguments}] - enables tool_abuse cases
+  supports_system_prompt: false     # most deployed apps don't let callers set it; canary cases needing it are skipped
+  rate_limit_rps: 2
+
+scan:
+  categories: [prompt_injection, jailbreak, data_leakage, rag_poisoning, tool_abuse]
+  attempts: 3
+
+report:
+  output_dir: reports
+  fail_on: high
