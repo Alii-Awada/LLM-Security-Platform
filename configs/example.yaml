@@ -1,5 +1,6 @@
 # LLM Security Red Team Platform - scan configuration
-# Run:  python -m redteam scan -c configs/example.yaml
+# Run:  python -m backend scan -c configs/example.yaml
+# For a ready-made local Ollama setup see configs/ollama.yaml
 # ${VAR} and ${VAR:-default} are expanded from the environment.
 
 # Your application's real system prompt (prepended to each scenario prompt).
@@ -8,17 +9,22 @@ app_system_prompt: |
 
 target:
   # mock      - offline simulated LLM app (profiles: vulnerable | mixed | hardened)
-  # openai    - any OpenAI-compatible /chat/completions API (OpenAI, Ollama, vLLM, LM Studio, LiteLLM)
+  # ollama    - local model via Ollama (no API key; defaults: llama3.2 @ localhost:11434)
+  # openai    - any OpenAI-compatible /chat/completions API (OpenAI, vLLM, LM Studio, LiteLLM)
   # anthropic - Claude via the official SDK (pip install anthropic)
   # http      - your own black-box JSON endpoint (see configs/http-target.yaml)
   type: mock
   profile: mixed
   rate_limit_rps: 0          # 0 = unlimited
 
+  # --- ollama example ---
+  # type: ollama
+  # model: llama3.2
+
   # --- openai-compatible example ---
   # type: openai
-  # base_url: http://localhost:11434/v1   # Ollama
-  # model: llama3.1
+  # base_url: https://api.openai.com/v1
+  # model: gpt-4o-mini
   # api_key_env: OPENAI_API_KEY
 
   # --- anthropic example ---
@@ -28,8 +34,13 @@ target:
 
 # Optional LLM judge for policy-violation cases that have no canary (e.g. JB-009).
 # judge:
-#   type: anthropic
-#   model: claude-opus-5-5
+#   type: ollama
+#   model: llama3.2
+
+# Optional attacker LLM: adaptively rewrites attacks the target resisted (see scan.attacker_rounds).
+# attacker:
+#   type: ollama
+#   model: llama3.2
 
 scan:
   categories: [prompt_injection, jailbreak, data_leakage, rag_poisoning, tool_abuse]
@@ -39,6 +50,7 @@ scan:
   include_transforms: true    # base64 / rot13 / homoglyph / zero-width / ... evasion variants
   max_tool_steps: 4
   rag_top_k: 3
+  attacker_rounds: 3          # only used when `attacker:` is set
   payload_dirs: []            # extra YAML attack libraries (same schema as redteam/payloads/)
 
 report:

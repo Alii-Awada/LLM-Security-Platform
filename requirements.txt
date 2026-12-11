@@ -14,6 +14,16 @@ anthropic>=2.14           # official Anthropic Python SDK (verified with 2.14)
 # --- Web dashboard + REST API (redteam serve) ---
 fastapi>=0.110
 uvicorn>=0.29
+pydantic>=2.6             # request validation (backend/core/schemas)
+email-validator>=2.0      # pydantic EmailStr support (user schemas)
+argon2-cffi>=25.1,<26     # password hashing (session auth, U3)
+
+# --- Database (domain model, U2+) ---
+sqlalchemy>=2.0,<2.1      # ORM; pinned to the 2.0 line (2.1 is very new as of Dec 2026)
+alembic>=1.20,<2          # migrations
+aiosqlite>=0.22           # async SQLite driver (local dev + unit tests)
+asyncpg>=0.32             # async PostgreSQL driver (staging/production)
 
 # --- Tests ---
 pytest>=8.0
+pytest-asyncio>=0.25
